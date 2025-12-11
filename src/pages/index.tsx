@@ -5,6 +5,7 @@ import { WelcomeBanner } from "@/components/dashboard/wellcome-banner";
 import { Card, CardContent } from "@/components/ui/card";
 import { DashboardLayout } from "@/layouts/dashboard-layout";
 import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
 import { MapPin } from "lucide-react";
 
 interface SensorData {
@@ -17,18 +18,8 @@ interface SensorData {
 }
 
 const fetchSensorData = async (): Promise<SensorData> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        pm25: 35,
-        pm10: 52,
-        co2: 420,
-        o3: 78,
-        temp: 28,
-        status: "Moderado",
-      });
-    }, 1000);
-  });
+  const { data } = await axios.get("/api/sensor/route");
+  return data;
 };
 
 const useSensorData = () => {
@@ -36,6 +27,14 @@ const useSensorData = () => {
     queryKey: ["sensorData"],
     queryFn: fetchSensorData,
     refetchInterval: 2000,
+    initialData: {
+      pm25: 0,
+      pm10: 0,
+      co2: 0,
+      o3: 0,
+      temp: 0,
+      status: "Carregando...",
+    },
   });
 };
 
@@ -71,8 +70,14 @@ export default function Home() {
               label="CO₂"
               value={data?.co2}
               unit="ppm"
-              status={data?.status || "Moderado"}
-              color={data?.status === "Bom" ? "bg-green-400" : "bg-red-400"}
+              status={data?.status || "Aguardando..."}
+              color={
+                data?.status === "Bom"
+                  ? "bg-green-400"
+                  : data?.status === "Ruim" || data?.status === "Péssimo"
+                    ? "bg-red-400"
+                    : "bg-yellow-400"
+              }
             />
             <SensorCard
               label="O₃"
@@ -83,7 +88,7 @@ export default function Home() {
             />
           </div>
 
-          <Card className=" flex flex-1 border-none shadow-sm bg-white dark:bg-zinc-900">
+          <Card className="flex flex-1 border-none shadow-sm bg-white dark:bg-zinc-900 min-h-[300px]">
             <CardContent className="flex h-full items-center justify-center p-6 text-zinc-400">
               <div className="text-center">
                 <MapPin className="mx-auto h-10 w-10 mb-2 opacity-50" />
@@ -93,8 +98,8 @@ export default function Home() {
           </Card>
         </div>
 
-        <div className="space-y-6 bg-muted p-4 rounded-2xl">
-          <SummaryCards />
+        <div className="space-y-6 bg-muted/50 p-4 rounded-2xl dark:bg-zinc-900/50">
+          <SummaryCards data={data} />
           <AlertsChart />
         </div>
       </div>
