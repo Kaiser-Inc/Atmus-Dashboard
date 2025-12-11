@@ -1,78 +1,103 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
+import { AlertsChart } from "@/components/dashboard/alert-charts";
+import { SensorCard } from "@/components/dashboard/sensor-card";
+import { SummaryCards } from "@/components/dashboard/summary-cards";
+import { WelcomeBanner } from "@/components/dashboard/wellcome-banner";
+import { Card, CardContent } from "@/components/ui/card";
+import { DashboardLayout } from "@/layouts/dashboard-layout";
+import { useQuery } from "@tanstack/react-query";
+import { MapPin } from "lucide-react";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+interface SensorData {
+  pm25: number;
+  pm10: number;
+  co2: number;
+  o3: number;
+  temp: number;
+  status: string;
+}
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const fetchSensorData = async (): Promise<SensorData> => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        pm25: 35,
+        pm10: 52,
+        co2: 420,
+        o3: 78,
+        temp: 28,
+        status: "Moderado",
+      });
+    }, 1000);
+  });
+};
+
+const useSensorData = () => {
+  return useQuery({
+    queryKey: ["sensorData"],
+    queryFn: fetchSensorData,
+    refetchInterval: 2000,
+  });
+};
 
 export default function Home() {
+  const { data } = useSensorData();
+
   return (
-    <div
-      className={`${geistSans.className} ${geistMono.className} flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black`}
-    >
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the index.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <DashboardLayout>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <WelcomeBanner temp={data?.temp} />
+
+          <h2 className="text-xl font-bold text-zinc-800 dark:text-zinc-100">
+            Indicadores
+          </h2>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <SensorCard
+              label="PM2.5"
+              value={data?.pm25}
+              unit="µg/m³"
+              status="Moderado"
+              color="bg-yellow-400"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs/pages/getting-started?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <SensorCard
+              label="PM10"
+              value={data?.pm10}
+              unit="µg/m³"
+              status="Moderado"
+              color="bg-yellow-400"
+            />
+            <SensorCard
+              label="CO₂"
+              value={data?.co2}
+              unit="ppm"
+              status={data?.status || "Moderado"}
+              color={data?.status === "Bom" ? "bg-green-400" : "bg-red-400"}
+            />
+            <SensorCard
+              label="O₃"
+              value={data?.o3}
+              unit="µg/m³"
+              status="Ruim"
+              color="bg-red-400"
+            />
+          </div>
+
+          <Card className=" flex flex-1 border-none shadow-sm bg-white dark:bg-zinc-900">
+            <CardContent className="flex h-full items-center justify-center p-6 text-zinc-400">
+              <div className="text-center">
+                <MapPin className="mx-auto h-10 w-10 mb-2 opacity-50" />
+                <p>Mapa de Monitoramento (Placeholder)</p>
+              </div>
+            </CardContent>
+          </Card>
         </div>
-      </main>
-    </div>
+
+        <div className="space-y-6 bg-muted p-4 rounded-2xl">
+          <SummaryCards />
+          <AlertsChart />
+        </div>
+      </div>
+    </DashboardLayout>
   );
 }
