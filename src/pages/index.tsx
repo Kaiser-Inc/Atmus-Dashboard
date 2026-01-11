@@ -84,7 +84,7 @@ export default function Home() {
   return (
     <DashboardLayout>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="space-y-8 lg:col-span-2">
           <WelcomeBanner temp={data?.temp} />
 
            <div className="flex items-center justify-between">
@@ -123,7 +123,6 @@ export default function Home() {
 
         <div className="space-y-6 bg-muted/50 p-4 rounded-2xl dark:bg-zinc-900/50">
           <SummaryCards data={data ? { ...data, status: aqiConfig.status } : undefined} />
-          
           <AlertsChart data={chartHistory} />
         </div>
       </div>
