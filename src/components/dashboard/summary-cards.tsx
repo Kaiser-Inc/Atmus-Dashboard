@@ -14,15 +14,28 @@ interface SummaryCardsProps {
 }
 
 export function SummaryCards({ data }: SummaryCardsProps) {
-  const qualityIndex = data?.pm10 ? Math.round(data.pm10) : 0;
+  const qualityIndex = data?.aqi ?? 0;
 
-  const isCritical =
-    data?.status === "Ruim" ||
-    data?.status === "Péssimo" ||
-    data?.status === "Muito Ruim";
+  const criticalStatuses = [
+    "Não Saudável (Sensíveis)",
+    "Pouco Saudável",
+    "Muito Pouco Saudável",
+    "Perigosa"
+  ];
+
+  const isCritical = data?.status ? criticalStatuses.includes(data.status) : false;
   const alertsCount = isCritical ? 1 : 0;
-
   const onlineCount = data ? 1 : 0;
+
+  const getStatusColor = (status: string | undefined) => {
+    if (status === "Boa") return "text-emerald-600";
+    if (status === "Moderada") return "text-yellow-600";
+    if (status === "Não Saudável (Sensíveis)") return "text-orange-600";
+    return "text-red-600"; 
+  };
+
+  const statusColor = getStatusColor(data?.status);
+
   return (
     <div className="space-y-6">
       <h2 className="text-lg font-bold text-zinc-800 dark:text-zinc-100">
@@ -35,7 +48,7 @@ export function SummaryCards({ data }: SummaryCardsProps) {
             <div className="flex justify-between items-start gap-2">
               <div>
                 <p className="text-xs font-medium text-zinc-500">
-                  Índice Atual
+                  Índice AQI
                 </p>
                 <h3 className="text-3xl font-bold mt-2 text-zinc-800 dark:text-zinc-100">
                   {qualityIndex}
@@ -67,7 +80,7 @@ export function SummaryCards({ data }: SummaryCardsProps) {
               </div>
             </div>
             <div
-              className={`mt-4 flex items-center text-xs font-medium ${isCritical ? "text-red-500" : "text-yellow-600"}`}
+              className={`mt-4 flex items-center text-xs font-medium ${statusColor}`}
             >
               <TrendingDown className="mr-1 h-3 w-3" /> Status:{" "}
               {data?.status || "--"}

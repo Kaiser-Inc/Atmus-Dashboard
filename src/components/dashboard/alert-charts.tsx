@@ -8,10 +8,9 @@ import {
   ResponsiveContainer,
   Tooltip,
   XAxis,
-  YAxis, // Importando YAxis
+  YAxis,
 } from "recharts";
 
-// Dados para os 12 meses
 const chartData = [
   { month: "Jan", value: 25 },
   { month: "Feb", value: 35 },
@@ -19,7 +18,7 @@ const chartData = [
   { month: "Apr", value: 45 },
   { month: "May", value: 55 },
   { month: "Jun", value: 60 },
-  { month: "Jul", value: 85 }, // Pico simulado
+  { month: "Jul", value: 85 }, 
   { month: "Aug", value: 55 },
   { month: "Sep", value: 45 },
   { month: "Oct", value: 40 },
