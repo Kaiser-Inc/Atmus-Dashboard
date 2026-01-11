@@ -1,8 +1,8 @@
 import { AlertsChart } from "@/components/dashboard/alert-charts";
+import { AqiCard } from "@/components/dashboard/aqui-card";
 import { SensorCard } from "@/components/dashboard/sensor-card";
 import { SummaryCards } from "@/components/dashboard/summary-cards";
 import { WelcomeBanner } from "@/components/dashboard/wellcome-banner";
-import { Card, CardContent } from "@/components/ui/card";
 import { useNotification } from "@/contexts/notification-context";
 import { DashboardLayout } from "@/layouts/dashboard-layout";
 import { useQuery } from "@tanstack/react-query";
@@ -85,7 +85,7 @@ export default function Home() {
     <DashboardLayout>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
-          <WelcomeBanner temp={data?.temp} />
+          <WelcomeBanner temp={data?.temp} status={aqiConfig.status} />
 
            <div className="flex items-center justify-between">
              <h2 className="text-xl font-bold text-zinc-800 dark:text-zinc-100">
@@ -94,22 +94,11 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 gap-4">
-            <Card className="border-none shadow-md bg-white dark:bg-zinc-900 border-l-4">
-               <CardContent className="p-6 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-zinc-500 uppercase">Índice de Qualidade do Ar (AQI)</p>
-                    <h1 className={`text-5xl font-extrabold mt-2 ${aqiConfig.color}`}>
-                      {data?.aqi ?? "--"}
-                    </h1>
-                    <p className={`mt-2 text-lg font-bold ${aqiConfig.color}`}>
-                      {aqiConfig.status}
-                    </p>
-                  </div>
-                  <div className={`h-24 w-24 rounded-full border-8 flex items-center justify-center bg-zinc-50 dark:bg-zinc-800 ${aqiConfig.color.replace("text-", "border-")}`}>
-                     <span className="text-3xl font-bold">AQI</span>
-                  </div>
-               </CardContent>
-            </Card>
+            <AqiCard 
+              aqi={data?.aqi} 
+              status={aqiConfig.status} 
+              color={aqiConfig.color} 
+            />
           </div>
           
            <h3 className="text-md font-semibold text-zinc-500 mt-4">Poluentes Individuais</h3>
