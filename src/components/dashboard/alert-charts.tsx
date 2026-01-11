@@ -3,34 +3,30 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
-  ReferenceDot,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 
-const chartData = [
-  { month: "Jan", value: 25 },
-  { month: "Feb", value: 35 },
-  { month: "Mar", value: 30 },
-  { month: "Apr", value: 45 },
-  { month: "May", value: 55 },
-  { month: "Jun", value: 60 },
-  { month: "Jul", value: 85 }, 
-  { month: "Aug", value: 55 },
-  { month: "Sep", value: 45 },
-  { month: "Oct", value: 40 },
-  { month: "Nov", value: 35 },
-  { month: "Dec", value: 30 },
-];
+interface ChartDataPoint {
+    time: string;
+    aqi: number;
+}
 
-export function AlertsChart() {
+interface AlertsChartProps {
+    data: ChartDataPoint[];
+}
+
+export function AlertsChart({ data }: AlertsChartProps) {
+  // Se não houver dados, mostramos um estado vazio ou placeholder
+  const hasData = data && data.length > 0;
+  const currentAQI = hasData ? data[data.length - 1].aqi : 0;
+
   return (
     <div className="space-y-4">
       <h2 className="text-lg font-bold text-zinc-800 dark:text-zinc-100">
-        Alertas
+        Tendência AQI (Tempo Real)
       </h2>
       <Card className="border-none shadow-sm bg-white dark:bg-zinc-900 overflow-hidden">
         <CardHeader className="pb-4">
@@ -40,11 +36,11 @@ export function AlertsChart() {
                 <div className="h-2.5 w-2.5 rounded-full bg-orange-500" />
               </div>
               <CardTitle className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                Frequência de Alerta
+                Variação do Índice
               </CardTitle>
             </div>
             <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
-              73% Total
+              Atual: {currentAQI}
             </span>
           </div>
         </CardHeader>
@@ -53,88 +49,51 @@ export function AlertsChart() {
           <div className="h-[220px] w-full p-4">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
-                data={chartData}
-                margin={{ top: 10, right: 20, left: 0, bottom: 0 }}
+                data={data}
+                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
               >
                 <defs>
-                  <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="colorAqi" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#f97316" stopOpacity={0.4} />
                     <stop offset="95%" stopColor="#f97316" stopOpacity={0} />
                   </linearGradient>
                 </defs>
 
-                <CartesianGrid
-                  vertical={false}
-                  strokeDasharray="4 4"
-                  stroke="#e4e4e7"
-                  strokeOpacity={0.4}
-                />
+                <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#e4e4e7" strokeOpacity={0.4} />
 
-                <XAxis
-                  dataKey="month"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11, fill: "#a1a1aa" }}
-                  tickMargin={10}
-                  interval="preserveStartEnd"
+                <XAxis 
+                    dataKey="time" 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fontSize: 10, fill: "#a1a1aa" }}
+                    interval="preserveStartEnd"
                 />
 
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: "#a1a1aa" }}
-                  tickFormatter={(value) => `${value}%`}
-                  domain={[0, 100]}
-                  width={35}
+                  tick={{ fontSize: 10, fill: "#a1a1aa" }}
+                  domain={[0, 500]} // AQI Scale
                 />
 
                 <Tooltip
                   contentStyle={{
-                    borderRadius: "12px",
+                    borderRadius: "8px",
                     border: "none",
-                    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                    backgroundColor: "rgba(255, 255, 255, 0.95)",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
                     fontSize: "12px",
-                    padding: "8px 12px",
                   }}
                   itemStyle={{ color: "#ea580c", fontWeight: "bold" }}
-                  formatter={(value) => [`${value}%`, "Frequência"]}
-                  cursor={{
-                    stroke: "#f97316",
-                    strokeWidth: 1,
-                    strokeDasharray: "4 4",
-                  }}
-                />
-
-                <ReferenceLine
-                  x="Jul"
-                  stroke="#f97316"
-                  strokeDasharray="3 3"
-                  strokeOpacity={0.5}
-                />
-
-                <ReferenceDot
-                  x="Jul"
-                  y={85}
-                  r={5}
-                  fill="#f97316"
-                  stroke="white"
-                  strokeWidth={3}
                 />
 
                 <Area
-                  type="natural"
-                  dataKey="value"
+                  type="monotone"
+                  dataKey="aqi"
                   stroke="#f97316"
                   strokeWidth={2}
                   fillOpacity={1}
-                  fill="url(#colorValue)"
-                  activeDot={{
-                    r: 6,
-                    fill: "#f97316",
-                    stroke: "white",
-                    strokeWidth: 4,
-                  }}
+                  fill="url(#colorAqi)"
+                  isAnimationActive={false} // Desativa animação para performance em real-time
                 />
               </AreaChart>
             </ResponsiveContainer>
